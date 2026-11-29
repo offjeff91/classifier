@@ -1,0 +1,138 @@
+const MAX_EPOCHS: usize = 20;
+const N_FEATURES: usize = 2;
+
+type Features = Vec<f64>;
+
+fn extract_features(text: &str) -> Features {
+    let digits = text.chars().filter(|c| c.is_ascii_digit()).count() as f64;
+    let words = text.split_whitespace().count() as f64;
+
+    vec![digits, words]
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Label {
+    Expense,
+    Note,
+}
+
+impl Label {
+    fn sign(self) -> f64 {
+        match self {
+            Label::Expense => 1.0,
+            Label::Note => -1.0,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+struct Sample {
+    text: String,
+    label: Label,
+}
+
+use std::fs;
+
+fn load_samples(path: &str) -> Vec<Sample> {
+    let content = fs::read_to_string(path).expect("cannot read file");
+    let mut samples = Vec::new();
+    for line in content.lines().skip(1) {
+        let (text, label) = line.rsplit_once(',').expect("line without comma");
+        let label = match label {
+            "expense" => Label::Expense,
+            "note" => Label::Note,
+            other => panic!("unknow label: {other}"),
+        };
+        samples.push(Sample {
+            text: text.to_string(),
+            label,
+        });
+    }
+    samples
+}
+
+#[derive(Debug)]
+struct Classifier<'a> {
+    model: &'a mut Perceptron,
+}
+
+impl<'a> Classifier<'a> {
+    fn classify(&self, text: &'static str) -> &'static str {
+        if self.model.score_(&text) > 0.0 {
+            "Expense"
+        } else {
+            "Note"
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+struct Perceptron {
+    weights: Features,
+    bias: f64,
+    feature_size: usize,
+    max_epochs: usize,
+}
+
+impl Perceptron {
+    fn new(feature_size: usize, max_epochs: usize) -> Self {
+        Perceptron {
+            weights: vec![0.0; feature_size],
+            bias: 0.0,
+            feature_size: feature_size,
+            max_epochs: max_epochs,
+        }
+    }
+    fn train(&mut self, training_dataset: &[Sample]) -> &mut Perceptron {
+        for _ in 0..self.max_epochs {
+            let mut mistakes = 0;
+
+            for Sample { text, label } in training_dataset {
+                let feature_vector = extract_features(text);
+
+                if self.score(&feature_vector) * label.sign() <= 0.0 {
+                    self.learn(&feature_vector, &label, &mut mistakes);
+                }
+            }
+
+            if mistakes == 0 {
+                break;
+            }
+        }
+        self
+    }
+    fn score(&self, feature_vector: &Features) -> f64 {
+        let dot: f64 = self
+            .weights
+            .iter()
+            .zip(feature_vector)
+            .map(|(weight, feature)| weight * feature)
+            .sum();
+        dot + self.bias
+    }
+
+    fn score_(&self, text: &'static str) -> f64 {
+        self.score(&extract_features(text))
+    }
+
+    fn learn(&mut self, feature_vector: &Features, label: &Label, mistakes: &mut usize) {
+        for index in 0..self.feature_size {
+            self.weights[index] += label.sign() * feature_vector[index];
+        }
+
+        self.bias += label.sign();
+
+        *mistakes += 1;
+    }
+}
+
+fn main() {
+    let model = &mut Perceptron::new(N_FEATURES, MAX_EPOCHS);
+    let training = load_samples("data/training.csv");
+    model.train(&training);
+
+    for text in ["bakery 8.50", "buy a gift for mom"] {
+        let class = Classifier { model: model }.classify(text);
+        println!("{class:<8} {text}");
+    }
+}
