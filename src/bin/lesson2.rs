@@ -100,6 +100,11 @@ impl Perceptron {
     }
 
     fn score(&self, feature_vector: &[f64]) -> f64 {
+        assert_eq!(
+            feature_vector.len(),
+            self.weights.len(),
+            "feature vector and weights must have the same length"
+        );
         let dot: f64 = self
             .weights
             .iter()
@@ -110,8 +115,8 @@ impl Perceptron {
     }
 
     fn predict(&self, text: &str) -> Label {
-        let feature_vector = &extract_features(text);
-        let result = self.score(feature_vector);
+        let feature_vector = extract_features(text);
+        let result = self.score(&feature_vector);
         if result > 0.0 {
             Label::Expense
         } else {
@@ -128,7 +133,7 @@ impl Perceptron {
 }
 
 fn main() {
-    let model = &mut Perceptron::new(N_FEATURES);
+    let mut model = Perceptron::new(N_FEATURES);
     let training = load_samples("data/training.csv");
     match model.train(&training, MAX_EPOCHS) {
         Some(epoch) => println!("converged in {epoch} epochs"),
@@ -175,5 +180,11 @@ mod tests {
 
         assert!(model.train(&samples, MAX_EPOCHS).is_some());
         assert_eq!(model.accuracy(&samples), 1.0);
+    }
+
+    #[test]
+    #[should_panic(expected = "same length")]
+    fn score_rejects_wrong_feature_count() {
+        Perceptron::new(N_FEATURES).score(&[1.0]);
     }
 }
