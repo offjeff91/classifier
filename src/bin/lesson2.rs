@@ -99,7 +99,7 @@ impl Perceptron {
         correct as f64 / samples.len() as f64
     }
 
-    fn score(&self, feature_vector: &Vec<f64>) -> f64 {
+    fn score(&self, feature_vector: &[f64]) -> f64 {
         let dot: f64 = self
             .weights
             .iter()
@@ -119,7 +119,7 @@ impl Perceptron {
         }
     }
 
-    fn learn(&mut self, feature_vector: &Vec<f64>, label: Label) {
+    fn learn(&mut self, feature_vector: &[f64], label: Label) {
         for (weight, feature) in self.weights.iter_mut().zip(feature_vector) {
             *weight += label.sign() * feature;
         }
