@@ -42,17 +42,25 @@ struct Sample {
 }
 
 fn load_samples(path: &str) -> Vec<Sample> {
-    let content = fs::read_to_string(path).expect("cannot read file");
+    let content =
+        fs::read_to_string(path).unwrap_or_else(|error| panic!("cannot read {path}: {error}"));
     let mut samples = Vec::new();
-    for line in content.lines().skip(1) {
-        let (value, label) = line.rsplit_once(',').expect("line without comma");
-        let label = match label {
+    for (index, line) in content.lines().enumerate().skip(1) {
+        let line_number = index + 1;
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
+        let (value, label) = line
+            .rsplit_once(',')
+            .unwrap_or_else(|| panic!("{path}:{line_number}: line without comma: {line:?}"));
+        let label = match label.trim() {
             "expense" => Label::Expense,
             "note" => Label::Note,
-            other => panic!("unknow label: {other}"),
+            other => panic!("{path}:{line_number}: unknown label: {other:?}"),
         };
         samples.push(Sample {
-            value: value.to_string(),
+            value: value.trim().to_string(),
             label,
         });
     }
