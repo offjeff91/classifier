@@ -1,71 +1,8 @@
-use std::fmt;
-use std::fs;
+use classifier::data::{Label, Sample, load_samples};
+use classifier::features::extract_features;
 
 const MAX_EPOCHS: usize = 20;
 const N_FEATURES: usize = 2;
-
-fn extract_features(value: &str) -> Vec<f64> {
-    let digits = value.chars().filter(|c| c.is_ascii_digit()).count() as f64;
-    let words = value.split_whitespace().count() as f64;
-
-    vec![digits, words]
-}
-
-#[derive(Debug, Clone, Copy, PartialEq)]
-enum Label {
-    Expense,
-    Note,
-}
-
-impl Label {
-    fn sign(self) -> f64 {
-        match self {
-            Label::Expense => 1.0,
-            Label::Note => -1.0,
-        }
-    }
-}
-
-impl fmt::Display for Label {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        f.pad(match self {
-            Label::Expense => "Expense",
-            Label::Note => "Note",
-        })
-    }
-}
-
-#[derive(Debug, Clone)]
-struct Sample {
-    value: String,
-    label: Label,
-}
-
-fn load_samples(path: &str) -> Vec<Sample> {
-    let content =
-        fs::read_to_string(path).unwrap_or_else(|error| panic!("cannot read {path}: {error}"));
-    let mut samples = Vec::new();
-    for (index, line) in content.lines().enumerate().skip(1) {
-        let line_number = index + 1;
-        let line = line.trim();
-        if line.is_empty() {
-            continue;
-        }
-        let (value, label) = line
-            .rsplit_once(',')
-            .unwrap_or_else(|| panic!("{path}:{line_number}: line without comma: {line:?}"));
-        let label = match label.trim() {
-            "expense" => Label::Expense,
-            "note" => Label::Note,
-            other => panic!("{path}:{line_number}: unknown label: {other:?}"),
-        };
-        samples.push(Sample {
-            value: value.trim().to_string(),
-            label,
-        });
-    }
-    samples
-}
 
 #[derive(Debug, Clone)]
 struct Perceptron {
@@ -161,12 +98,6 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn extracts_digits_and_words() {
-        assert_eq!(extract_features("uber 23"), vec![2.0, 2.0]);
-    }
-
     #[test]
     fn untrained_model_predicts_note() {
         assert_eq!(Perceptron::new(N_FEATURES).predict("anything"), Label::Note);
