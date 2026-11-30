@@ -163,7 +163,7 @@ mod tests {
     fn learns_a_separate_dataset() {
         let samples = [
             Sample {
-                value: *"uber 23",
+                value: "uber 23".to_string(),
                 label: Label::Expense,
             },
             Sample {
