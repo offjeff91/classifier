@@ -91,6 +91,14 @@ impl Perceptron {
         }
         None
     }
+    fn accuracy(&self, samples: &[Sample]) -> f64 {
+        let correct = samples
+            .iter()
+            .filter(|sample| self.predict(&sample.value) == sample.label)
+            .count();
+        correct as f64 / samples.len() as f64
+    }
+
     fn score(&self, feature_vector: &Vec<f64>) -> f64 {
         let dot: f64 = self
             .weights
@@ -126,9 +134,46 @@ fn main() {
         Some(epoch) => println!("converged in {epoch} epochs"),
         None => println!("did NOT converge in {MAX_EPOCHS}"),
     }
+    println!(
+        "training accuracy: {:.0}%",
+        model.accuracy(&training) * 100.0
+    );
 
     for text in ["bakery 8.50", "buy a gift for mom"] {
         let label = model.predict(text);
         println!("{label:<8} {text}");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn extracts_digits_and_words() {
+        assert_eq!(extract_features("uber 23"), vec![2.0, 2.0]);
+    }
+
+    #[test]
+    fn untrained_model_predicts_note() {
+        assert_eq!(Perceptron::new(N_FEATURES).predict("anything"), Label::Note);
+    }
+
+    #[test]
+    fn learns_a_separate_dataset() {
+        let samples = [
+            Sample {
+                value: *"uber 23",
+                label: Label::Expense,
+            },
+            Sample {
+                value: "call the dentist".to_string(),
+                label: Label::Note,
+            },
+        ];
+        let mut model = Perceptron::new(N_FEATURES);
+
+        assert!(model.train(&samples, MAX_EPOCHS).is_some());
+        assert_eq!(model.accuracy(&samples), 1.0);
     }
 }
