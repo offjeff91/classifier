@@ -81,3 +81,49 @@ impl Perceptron {
         self.bias += y;
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const MAX_EPOCHS: usize = 20;
+
+    #[test]
+    fn untrained_model_predicts_negative() {
+        assert!(!Perceptron::new(2).predict(&[3.0, 1.0]));
+    }
+
+    #[test]
+    #[should_panic(expected = "weights must have the same length")]
+    fn score_rejects_wrong_feature_count() {
+        Perceptron::new(2).score(&[1.0]);
+    }
+
+    #[test]
+    #[should_panic(expected = "targets must have the same length")]
+    fn train_rejects_misaligned_targets() {
+        let features = [vec![2.0, 2.0], vec![0.0, 3.0]];
+        Perceptron::new(2).train(&features, &[true], MAX_EPOCHS);
+    }
+
+    #[test]
+    fn learns_a_separable_dataset() {
+        let features = [vec![2.0, 2.0], vec![0.0, 3.0]];
+        let targets = [true, false];
+        let mut model = Perceptron::new(2);
+
+        assert!(model.train(&features, &targets, MAX_EPOCHS).is_some());
+        assert_eq!(model.accuracy(&features, &targets), 1.0);
+    }
+
+    #[test]
+    fn gives_up_on_inseparable_data() {
+        let features = [vec![1.0, 1.0], vec![1.0, 1.0]];
+        let targets = [true, false];
+
+        assert_eq!(
+            Perceptron::new(2).train(&features, &targets, MAX_EPOCHS),
+            None
+        );
+    }
+}

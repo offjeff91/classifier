@@ -61,3 +61,40 @@ impl ExpenseNote {
         2
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn counts_digits_and_words() {
+        assert_eq!(ExpenseNote::new().to_feature("uber 23"), vec![2.0, 2.0]);
+    }
+
+    #[test]
+    fn feature_vectors_match_the_declared_size() {
+        let problem = ExpenseNote::new();
+
+        assert_eq!(
+            problem.to_feature("anything").len(),
+            problem.number_of_features()
+        );
+    }
+
+    #[test]
+    fn training_data_is_aligned() {
+        let (features, targets) = ExpenseNote::new().training();
+
+        assert_eq!(features.len(), 6);
+        assert_eq!(targets.len(), 6);
+        assert_eq!(targets, vec![true, true, true, false, false, false]);
+    }
+
+    #[test]
+    fn expense_is_the_positive_class() {
+        let problem = ExpenseNote::new();
+
+        assert_eq!(problem.to_label(true), Label::Expense);
+        assert_eq!(problem.to_label(false), Label::Note);
+    }
+}
