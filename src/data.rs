@@ -15,16 +15,16 @@ impl fmt::Display for Label {
     }
 }
 
-pub struct ExpenseNoteProblem {}
+pub struct ExpenseNote {}
 
-impl Default for ExpenseNoteProblem {
+impl Default for ExpenseNote {
     fn default() -> Self {
         Self::new()
     }
 }
-impl ExpenseNoteProblem {
+impl ExpenseNote {
     pub fn new() -> Self {
-        ExpenseNoteProblem {}
+        ExpenseNote {}
     }
     pub fn training(&self) -> (Vec<Vec<f64>>, Vec<bool>) {
         let samples = [
@@ -55,5 +55,9 @@ impl ExpenseNoteProblem {
 
     pub fn to_label(&self, result: bool) -> Label {
         if result { Label::Expense } else { Label::Note }
+    }
+
+    pub fn number_of_features(&self) -> usize {
+        2
     }
 }
