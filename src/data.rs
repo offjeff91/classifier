@@ -1,5 +1,7 @@
 use std::fmt;
 
+use crate::model::Problem;
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Label {
     Expense,
@@ -17,8 +19,10 @@ impl fmt::Display for Label {
 
 pub struct ExpenseNote;
 
-impl ExpenseNote {
-    pub fn training(&self) -> (Vec<Vec<f64>>, Vec<bool>) {
+impl Problem for ExpenseNote {
+    type Label = Label;
+
+    fn training(&self) -> (Vec<Vec<f64>>, Vec<bool>) {
         let samples = [
             ("groceries 45.90", Label::Expense),
             ("uber 23", Label::Expense),
@@ -38,22 +42,21 @@ impl ExpenseNote {
         }
         (features, targets)
     }
-    pub fn to_features(&self, value: &str) -> Vec<f64> {
+    fn to_features(&self, value: &str) -> Vec<f64> {
         let digits = value.chars().filter(|c| c.is_ascii_digit()).count() as f64;
         let words = value.split_whitespace().count() as f64;
 
         vec![digits, words]
     }
 
-    pub fn to_label(&self, result: bool) -> Label {
+    fn to_label(&self, result: bool) -> Label {
         if result { Label::Expense } else { Label::Note }
     }
 
-    pub fn number_of_features(&self) -> usize {
+    fn number_of_features(&self) -> usize {
         2
     }
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -1,5 +1,5 @@
 use classifier::data::ExpenseNote;
-use classifier::model::Perceptron;
+use classifier::model::{Perceptron, Problem};
 
 const MAX_EPOCHS: usize = 20;
 

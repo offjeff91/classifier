@@ -1,3 +1,12 @@
+pub trait Problem {
+    type Label;
+
+    fn training(&self) -> (Vec<Vec<f64>>, Vec<bool>);
+    fn to_features(&self, text: &str) -> Vec<f64>;
+    fn to_label(&self, positive: bool) -> Self::Label;
+    fn number_of_features(&self) -> usize;
+}
+
 #[derive(Debug, Clone)]
 pub struct Perceptron {
     weights: Vec<f64>,
