@@ -28,17 +28,17 @@ impl ExpenseNote {
             ("meeting on the 12th with the project team", Label::Note),
         ];
 
-        let mut features: Vec<Vec<f64>> = Vec::new();
-        let mut targets: Vec<bool> = Vec::new();
+        let mut features = Vec::new();
+        let mut targets = Vec::new();
 
         for (value, target) in samples {
-            let feature = self.to_feature(value);
+            let feature = self.to_features(value);
             features.push(feature);
             targets.push(target == Label::Expense);
         }
         (features, targets)
     }
-    pub fn to_feature(&self, value: &str) -> Vec<f64> {
+    pub fn to_features(&self, value: &str) -> Vec<f64> {
         let digits = value.chars().filter(|c| c.is_ascii_digit()).count() as f64;
         let words = value.split_whitespace().count() as f64;
 
@@ -60,7 +60,7 @@ mod tests {
 
     #[test]
     fn counts_digits_and_words() {
-        assert_eq!(ExpenseNote.to_feature("uber 23"), vec![2.0, 2.0]);
+        assert_eq!(ExpenseNote.to_features("uber 23"), vec![2.0, 2.0]);
     }
 
     #[test]
@@ -68,7 +68,7 @@ mod tests {
         let problem = ExpenseNote;
 
         assert_eq!(
-            problem.to_feature("anything").len(),
+            problem.to_features("anything").len(),
             problem.number_of_features()
         );
     }

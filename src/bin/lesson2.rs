@@ -18,7 +18,7 @@ fn main() {
     );
 
     for text in ["bakery 8.50", "buy a gift for mom"] {
-        let feature = &problem.to_feature(text);
+        let feature = &problem.to_features(text);
         let result = model.predict(feature);
         let label = problem.to_label(result);
         println!("{label:<8} {text}");
