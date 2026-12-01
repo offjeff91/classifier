@@ -15,28 +15,45 @@ impl fmt::Display for Label {
     }
 }
 
-#[derive(Debug, Clone)]
-pub struct Sample {
-    pub value: String,
-    pub label: Label,
-}
+pub struct ExpenseNoteProblem {}
 
-pub fn load_samples() -> Vec<Sample> {
-    let rows = [
-        ("groceries 45.90", Label::Expense),
-        ("uber 23", Label::Expense),
-        ("lunch 32.50", Label::Expense),
-        ("call the dentist", Label::Note),
-        ("idea: learn rust", Label::Note),
-        ("meeting on the 12th with the project team", Label::Note),
-    ];
-
-    let mut samples = Vec::new();
-    for (value, label) in rows {
-        samples.push(Sample {
-            value: value.to_string(),
-            label,
-        });
+impl Default for ExpenseNoteProblem {
+    fn default() -> Self {
+        Self::new()
     }
-    samples
+}
+impl ExpenseNoteProblem {
+    pub fn new() -> Self {
+        ExpenseNoteProblem {}
+    }
+    pub fn training(&self) -> (Vec<Vec<f64>>, Vec<bool>) {
+        let samples = [
+            ("groceries 45.90", Label::Expense),
+            ("uber 23", Label::Expense),
+            ("lunch 32.50", Label::Expense),
+            ("call the dentist", Label::Note),
+            ("idea: learn rust", Label::Note),
+            ("meeting on the 12th with the project team", Label::Note),
+        ];
+
+        let mut features: Vec<Vec<f64>> = Vec::new();
+        let mut targets: Vec<bool> = Vec::new();
+
+        for (value, target) in samples {
+            let feature = self.to_feature(value);
+            features.push(feature);
+            targets.push(target == Label::Expense);
+        }
+        (features, targets)
+    }
+    pub fn to_feature(&self, value: &str) -> Vec<f64> {
+        let digits = value.chars().filter(|c| c.is_ascii_digit()).count() as f64;
+        let words = value.split_whitespace().count() as f64;
+
+        vec![digits, words]
+    }
+
+    pub fn to_label(&self, result: bool) -> Label {
+        if result { Label::Expense } else { Label::Note }
+    }
 }

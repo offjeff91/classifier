@@ -1,29 +1,12 @@
-use classifier::data::{Label, load_samples};
-use classifier::features::extract_features;
+use classifier::data::ExpenseNoteProblem;
 use classifier::model::Perceptron;
 
 const MAX_EPOCHS: usize = 20;
 const N_FEATURES: usize = 2;
 
-fn is_positive(label: Label) -> bool {
-    label == Label::Expense
-}
-
-fn to_label(positive: bool) -> Label {
-    if positive {
-        Label::Expense
-    } else {
-        Label::Note
-    }
-}
-
 fn main() {
-    let samples = load_samples();
-    let (features, targets): (Vec<Vec<f64>>, Vec<bool>) = samples
-        .iter()
-        .map(|sample| (extract_features(&sample.value), is_positive(sample.label)))
-        .unzip();
-
+    let problem = ExpenseNoteProblem::new();
+    let (features, targets) = problem.training();
     let mut model = Perceptron::new(N_FEATURES);
 
     match model.train(&features, &targets, MAX_EPOCHS) {
@@ -36,7 +19,9 @@ fn main() {
     );
 
     for text in ["bakery 8.50", "buy a gift for mom"] {
-        let label = to_label(model.predict(&extract_features(text)));
+        let feature = &problem.to_feature(text);
+        let result = model.predict(feature);
+        let label = problem.to_label(result);
         println!("{label:<8} {text}");
     }
 }
@@ -70,13 +55,5 @@ mod tests {
 
         assert!(model.train(&features, &targets, MAX_EPOCHS).is_some());
         assert_eq!(model.accuracy(&features, &targets), 1.0);
-    }
-
-    #[test]
-    fn label_conversion_round_trips() {
-        for label in [Label::Expense, Label::Note] {
-            assert_eq!(to_label(is_positive(label)), label);
-        }
-        assert!(is_positive(Label::Expense));
     }
 }
