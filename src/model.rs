@@ -74,7 +74,7 @@ impl Perceptron {
         self.score(x) > 0.0
     }
 
-    pub fn learn(&mut self, x: &[f64], y: f64) {
+    fn learn(&mut self, x: &[f64], y: f64) {
         for (weight, feature) in self.weights.iter_mut().zip(x) {
             *weight += y * feature;
         }
