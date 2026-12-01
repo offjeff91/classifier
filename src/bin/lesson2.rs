@@ -4,7 +4,7 @@ use classifier::model::Perceptron;
 const MAX_EPOCHS: usize = 20;
 
 fn main() {
-    let problem = ExpenseNote::new();
+    let problem = ExpenseNote;
     let (features, targets) = problem.training();
     let mut model = Perceptron::new(problem.number_of_features());
 

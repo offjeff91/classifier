@@ -15,17 +15,9 @@ impl fmt::Display for Label {
     }
 }
 
-pub struct ExpenseNote {}
+pub struct ExpenseNote;
 
-impl Default for ExpenseNote {
-    fn default() -> Self {
-        Self::new()
-    }
-}
 impl ExpenseNote {
-    pub fn new() -> Self {
-        ExpenseNote {}
-    }
     pub fn training(&self) -> (Vec<Vec<f64>>, Vec<bool>) {
         let samples = [
             ("groceries 45.90", Label::Expense),
@@ -68,12 +60,12 @@ mod tests {
 
     #[test]
     fn counts_digits_and_words() {
-        assert_eq!(ExpenseNote::new().to_feature("uber 23"), vec![2.0, 2.0]);
+        assert_eq!(ExpenseNote.to_feature("uber 23"), vec![2.0, 2.0]);
     }
 
     #[test]
     fn feature_vectors_match_the_declared_size() {
-        let problem = ExpenseNote::new();
+        let problem = ExpenseNote;
 
         assert_eq!(
             problem.to_feature("anything").len(),
@@ -83,7 +75,7 @@ mod tests {
 
     #[test]
     fn training_data_is_aligned() {
-        let (features, targets) = ExpenseNote::new().training();
+        let (features, targets) = ExpenseNote.training();
 
         assert_eq!(features.len(), 6);
         assert_eq!(targets.len(), 6);
@@ -92,7 +84,7 @@ mod tests {
 
     #[test]
     fn expense_is_the_positive_class() {
-        let problem = ExpenseNote::new();
+        let problem = ExpenseNote;
 
         assert_eq!(problem.to_label(true), Label::Expense);
         assert_eq!(problem.to_label(false), Label::Note);
