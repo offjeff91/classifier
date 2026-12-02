@@ -1,7 +1,8 @@
 use std::fmt::Display;
 
-use classifier::data::ExpenseNote;
+use classifier::expense_note::ExpenseNote;
 use classifier::model::{Perceptron, Problem};
+use classifier::samples;
 
 const MAX_EPOCHS: usize = 20;
 
@@ -30,5 +31,6 @@ where
 }
 
 fn main() {
-    run(&ExpenseNote, &["bakery 8.50", "buy a gift for mom"]);
+    let problem = ExpenseNote::new(samples::memory::load());
+    run(&problem, &["bakery 8.50", "buy a gift for mom"]);
 }
