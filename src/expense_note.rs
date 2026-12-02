@@ -1,6 +1,9 @@
 use crate::model::Problem;
 use std::fmt;
 
+pub mod csv;
+pub mod memory;
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Label {
     Expense,

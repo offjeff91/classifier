@@ -1,6 +1,6 @@
 use std::fmt;
 
-use crate::expense_note::{Label, Sample};
+use super::{Label, Sample};
 
 #[derive(Debug, PartialEq)]
 pub enum ParseError {

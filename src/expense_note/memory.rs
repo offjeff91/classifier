@@ -1,4 +1,4 @@
-use crate::expense_note::{Label, Sample};
+use super::{Label, Sample};
 
 pub fn load() -> Vec<Sample> {
     let samples = [
