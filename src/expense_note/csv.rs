@@ -1,6 +1,10 @@
+use std::error::Error;
 use std::fmt;
+use std::fs;
+use std::io;
+use std::path::Path;
 
-use super::{Label, Sample};
+use super::{Label, Sample, UnknownLabel};
 
 #[derive(Debug, PartialEq)]
 pub enum ParseError {
@@ -17,6 +21,43 @@ impl fmt::Display for ParseError {
             }
         }
     }
+}
+
+impl Error for ParseError {}
+
+#[derive(Debug)]
+pub enum LoadError {
+    Io(io::Error),
+    Parse(ParseError),
+}
+
+impl fmt::Display for LoadError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            LoadError::Io(error) => write!(f, "{error}"),
+            LoadError::Parse(error) => write!(f, "{error}"),
+        }
+    }
+}
+
+impl Error for LoadError {}
+
+impl From<io::Error> for LoadError {
+    fn from(error: io::Error) -> Self {
+        LoadError::Io(error)
+    }
+}
+
+impl From<ParseError> for LoadError {
+    fn from(error: ParseError) -> Self {
+        LoadError::Parse(error)
+    }
+}
+
+pub fn load(path: impl AsRef<Path>) -> Result<Vec<Sample>, LoadError> {
+    let content = fs::read_to_string(path)?;
+    let samples = parse(&content)?;
+    Ok(samples)
 }
 
 pub fn parse(content: &str) -> Result<Vec<Sample>, ParseError> {
@@ -37,16 +78,13 @@ fn parse_line(line: &str, number: usize) -> Result<Sample, ParseError> {
         .rsplit_once(',')
         .ok_or(ParseError::MissingComma { line: number })?;
 
-    let label = match label.trim() {
-        "expense" => Label::Expense,
-        "note" => Label::Note,
-        other => {
-            return Err(ParseError::UnknownLabel {
-                line: number,
-                label: other.to_string(),
-            });
-        }
-    };
+    let label = label
+        .trim()
+        .parse::<Label>()
+        .map_err(|UnknownLabel(label)| ParseError::UnknownLabel {
+            line: number,
+            label,
+        })?;
     Ok(Sample {
         text: text.trim().to_string(),
         label,
@@ -114,5 +152,11 @@ mod tests {
         };
 
         assert_eq!(error.to_string(), "line 3: unknown label \"expnse\"");
+    }
+    #[test]
+    fn a_missing_file_is_an_io_error() {
+        let result = load("data/this-file-does-not-exist.csv");
+
+        assert!(matches!(result, Err(LoadError::Io(_))));
     }
 }
